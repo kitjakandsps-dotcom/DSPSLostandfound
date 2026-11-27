@@ -83,8 +83,11 @@
     // ==========================================================
     // ตั้งค่า: วางลิงก์เว็บแอป Google Apps Script (ลงท้ายด้วย /exec) ระหว่างเครื่องหมายคำพูด
     // หาได้จาก Apps Script > Deploy (การทำให้ใช้งานได้) > Manage deployments > Web app URL
+    // แก้ไข (มือถือที่ล็อกอิน Google หลายบัญชี): ใช้รูปแบบ /a/~/macros/s/<รหัส>/exec แทน /macros/s/<รหัส>/exec
+    // เดิม Google พยายามเลือกบัญชีด้วยลิงก์ /u/1/ หรือ /u/2/ แล้วติดระบบกันความเป็นส่วนตัวของเบราว์เซอร์มือถือ
+    // จนขึ้นหน้า "ขออภัย ไม่สามารถเปิดไฟล์ได้ในเวลานี้" (รหัสเว็บแอปเดิม ไม่ต้องทำให้ใช้งานได้ใหม่)
     // ==========================================================
-    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwFgxFU0wFttjh0e8htGdg8vi1Qd7zQ3W-HabxF1caYQMZqTfcVmYsF2ZrsNAB-UL6i/exec";
+    const WEB_APP_URL = "https://script.google.com/a/~/macros/s/AKfycbwFgxFU0wFttjh0e8htGdg8vi1Qd7zQ3W-HabxF1caYQMZqTfcVmYsF2ZrsNAB-UL6i/exec";
 
     const SLOW_AFTER_MS = 15000; // โหลดเกินเวลานี้ แสดงปุ่มเปิดในหน้าต่างใหม่
 
@@ -103,7 +106,8 @@
       if (logo.complete && logo.naturalWidth === 0) useMark();
       else logo.addEventListener("error", useMark);
 
-      const validUrl = /^https:\/\/script\.google\.com\/(a\/macros\/[^/]+\/|macros\/)s\/[A-Za-z0-9_-]{20,}\/exec\/?(\?.*)?$/.test(WEB_APP_URL);
+      // ยอมรับลิงก์ 3 รูปแบบ: /a/~/macros/s/... (ที่ใช้อยู่), /macros/s/... และ /a/macros/<โดเมน>/s/...
+      const validUrl = /^https:\/\/script\.google\.com\/(a\/~\/macros\/|a\/macros\/[^/]+\/|macros\/)s\/[A-Za-z0-9_-]{20,}\/exec\/?(\?.*)?$/.test(WEB_APP_URL);
       if (!validUrl) {
         document.querySelector(".bar").hidden = true;
         hint.textContent = "ยังไม่ได้ตั้งลิงก์เว็บแอป: ผู้ดูแลกรุณาแก้ค่า WEB_APP_URL ในไฟล์ index.html";
